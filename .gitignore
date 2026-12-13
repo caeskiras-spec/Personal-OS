@@ -17,6 +17,7 @@ out/
 .env.production
 .env.production.local
 .env.*
+!.env.example
 
 # debug / local logs
 npm-debug.log*
@@ -47,3 +48,6 @@ Thumbs.db
 # Claude local settings (may contain secrets)
 .claude/settings.local.json
 .claude/
+
+# Standalone preview and release artifacts
+/dist/
