@@ -24,6 +24,7 @@ import {
 import CompactMonthCalendar, { MONTHS, localStr } from './MonthCalendar'
 import DayPopover from './DayPopover'
 import { getTodayAndOverdue, getTodayStr } from '../../lib/tasks-selectors'
+import { completedToday } from '../../lib/dashboard-metrics.mjs'
 import { isScheduledToday }         from '../../lib/habits-selectors'
 import { getSessionsToday, sumMinutes } from '../../lib/focus-selectors'
 import { sumMacros, getMealLabel }  from '../../lib/nutrition-selectors'
@@ -185,12 +186,12 @@ function TasksWidget() {
   }, [tasks])
 
   const visible = getTodayAndOverdue(tasks)
-  const done    = visible.filter(t => t.status === 'done').length
+  const done    = completedToday(tasks, getTodayStr())
   const shown   = visible.slice(0, 5)
   const more    = visible.length - shown.length
 
   return (
-    <WidgetCard modId="tasks" title="Задачи" badge={loading ? '' : `${done}/${visible.length}`} className="lg:col-span-2">
+    <WidgetCard modId="tasks" title="Задачи" badge={loading ? '' : `${done}/${done + visible.length}`} className="lg:col-span-2">
       {loading ? <WidgetSkeleton /> : error ? <WidgetError /> : (
         <div className="flex flex-col gap-0.5">
           {visible.length === 0 ? (
@@ -203,6 +204,7 @@ function TasksWidget() {
                 return (
                   <div key={task.id} className="flex items-center gap-2.5 py-1.5 rounded-lg px-1 hover:bg-surface-3 transition-colors group">
                     <button
+                      aria-label={`Завершить задачу: ${task.title}`}
                       onClick={e => toggle(task, e)}
                       className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
                         isDone ? 'bg-[#22c55e] border-[#22c55e]' : 'border-[#444] hover:border-[#6c63ff]'
@@ -282,7 +284,7 @@ function HabitsWidget() {
                 {scheduled.map(h => {
                   const done = doneToday.has(h.id)
                   return (
-                    <button key={h.id} onClick={e => toggle(h, e)}
+                    <button key={h.id} aria-pressed={done} onClick={e => toggle(h, e)}
                       className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border transition-all ${
                         done ? 'text-[#22c55e]' : 'text-subtle border-border hover:border-[#444] hover:text-text-2'
                       }`}
