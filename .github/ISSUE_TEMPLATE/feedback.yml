@@ -1,0 +1,29 @@
+name: "Feedback or bug report / Обратная связь"
+description: "Share a specific experience in English or Russian. Use fictional data only."
+body:
+  - type: dropdown
+    id: screen
+    attributes:
+      label: "Where did you try it? / Где вы пробовали?"
+      options:
+        - "Offline demo / Демо"
+        - "Full app / Приложение"
+        - "Setup or docs / Установка или документация"
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: "What did you try and what happened? / Что вы сделали и что произошло?"
+      description: "Please omit personal records, passwords and API keys. Не публикуйте личные данные и ключи."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What would you expect? / Какого результата вы ожидали?"
+  - type: input
+    id: environment
+    attributes:
+      label: "Device, browser, release / Устройство, браузер, версия"
+      placeholder: "Android, Chrome, v0.2.0"
