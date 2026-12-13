@@ -24,6 +24,7 @@ import { profileRepo }                from '../../lib/db/profile'
 import { getTodayStr }                from '../../lib/tasks-selectors'
 import { computeProgress }            from '../../lib/goals-selectors'
 import { fmtDuration }                from '../../lib/sleep-selectors'
+import { focusTarget }                from '../../lib/dashboard-metrics.mjs'
 
 // ─── date helpers ─────────────────────────────────────────────────────────────
 
@@ -317,12 +318,12 @@ function HabitsWidget({ habits, completions, buckets, range }) {
 
 // ─── widget: FOCUS ────────────────────────────────────────────────────────────
 
-function FocusWidget({ sessions, profile, buckets, range }) {
+function FocusWidget({ sessions, profile, buckets, range, daysInSys }) {
   const mi = MODULE_ICONS['focus']
 
   const inPeriod = sessions.filter(s => s.type === 'focus' && s.completed && inRange(s.date, range.from, range.to))
   const totalMin = inPeriod.reduce((s, x) => s + (x.duration_minutes || 0), 0)
-  const goalMin  = profile?.focus_goal_minutes || 0
+  const goalMin = focusTarget(profile?.focus_goal_minutes, range, daysInSys)
 
   const chartData = buckets.map(b => ({
     label: b.label,
@@ -760,7 +761,7 @@ export default function AnalyticsScreen() {
                   case 'focus':
                     widget = loadErr.focus || !d?.focus
                       ? <AnalyticsCard modId="focus" title="Фокус"><CardError /></AnalyticsCard>
-                      : <FocusWidget sessions={d.focus} profile={d.profile} buckets={buckets} range={range} />
+                      : <FocusWidget sessions={d.focus} profile={d.profile} buckets={buckets} range={range} daysInSys={daysInSys} />
                     break
                   case 'nutrition':
                     widget = loadErr.food || !d?.food
